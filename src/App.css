@@ -60,3 +60,39 @@
 .form textarea { min-height: 96px; resize: vertical; }
 .form .row { display: grid; grid-template-columns: 1fr 140px; gap: 12px; }
 .form .actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+.details {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 18px;
+    align-items: start;
+}
+
+.details-media img {
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    border: 1px solid rgba(148, 163, 184, 0.15);
+}
+
+/* Wrapper responsive 16:9 */
+.video-wrapper {
+    position: relative;
+    width: 100%;
+    padding-top: 56.25%;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(148, 163, 184, 0.15);
+}
+.video-wrapper iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+@media (max-width: 900px) {
+    .details {
+        grid-template-columns: 1fr;
+    }
+}

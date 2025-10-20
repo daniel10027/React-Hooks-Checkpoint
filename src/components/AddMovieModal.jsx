@@ -1,25 +1,38 @@
 import React, { useEffect, useId, useMemo, useState } from "react";
 import { clampRating } from "../utils/rating.js";
+import { toEmbedUrl } from "../utils/video.js";
 
 export default function AddMovieModal({ open, onClose, onSubmit }) {
     const titleId = useId();
     const posterId = useId();
     const descriptionId = useId();
     const ratingId = useId();
+    const trailerId = useId();
 
     const [form, setForm] = useState({
         title: "",
         posterURL: "",
         description: "",
         rating: 0,
+        trailerURL: "",
     });
 
     useEffect(() => {
-        if (open) setForm({ title: "", posterURL: "", description: "", rating: 0 });
+        if (open)
+            setForm({
+                title: "",
+                posterURL: "",
+                description: "",
+                rating: 0,
+                trailerURL: "",
+            });
     }, [open]);
 
     const canSave = useMemo(
-        () => form.title.trim().length >= 2 && form.description.trim().length >= 10,
+        () =>
+            form.title.trim().length >= 2 &&
+            form.description.trim().length >= 10 &&
+            form.trailerURL.trim().length > 0,
         [form]
     );
 
@@ -32,6 +45,7 @@ export default function AddMovieModal({ open, onClose, onSubmit }) {
             description: form.description.trim(),
             posterURL: form.posterURL.trim(),
             rating: clampRating(form.rating),
+            trailerURL: toEmbedUrl(form.trailerURL.trim()),
         };
         onSubmit(movie);
     };
@@ -88,6 +102,18 @@ export default function AddMovieModal({ open, onClose, onSubmit }) {
                             value={form.description}
                             onChange={(e) => setForm({ ...form, description: e.target.value })}
                             placeholder="Write a short synopsis…"
+                            required
+                        />
+                    </div>
+
+                    <div>
+                        <label htmlFor={trailerId}>Trailer URL (YouTube)</label>
+                        <input
+                            id={trailerId}
+                            className="input"
+                            value={form.trailerURL}
+                            onChange={(e) => setForm({ ...form, trailerURL: e.target.value })}
+                            placeholder="https://youtu.be/… or https://www.youtube.com/watch?v=…"
                             required
                         />
                     </div>
