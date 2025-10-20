@@ -1,70 +1,106 @@
-# Getting Started with Create React App
+# React Hooks Movie App (CRA)
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+> Petite application professionnelle en **React + Hooks** permettant d’**ajouter** des films/séries et de **filtrer** par **titre** et **note**.
 
-## Available Scripts
+![Aperçu de l’application](./img.png)
 
-In the project directory, you can run:
+## Objectifs pédagogiques
 
-### `npm start`
+* Manipuler les **Hooks** (`useState`, `useMemo`, custom hook `useLocalStorage`).
+* Structurer un projet React propre (composants réutilisables).
+* Gérer un **formulaire contrôlé** pour l’ajout d’un film.
+* Appliquer un **filtrage combiné** (titre **ET** note minimale).
+* Persister les données localement via **localStorage**.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+---
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Architecture & Méthodologie d’approche
 
-### `npm test`
+### 1) Découpage fonctionnel
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+* **MovieCard** : carte d’un film (affiche titre, description, poster, note).
+* **MovieList** : gride responsive de `MovieCard`.
+* **Filter** : contrôles de filtrage (`title`, `rating`).
+* **AddMovieModal** : formulaire d’ajout (titre, description, posterURL, rating).
+* **RatingStars** : rendu visuel simple des étoiles.
+* **useLocalStorage** (custom hook) : persistance des films.
 
-### `npm run build`
+### 2) Flux de données (top-down)
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+* `App` maintient l’**état source** : `movies`, `filters`, `isModalOpen`.
+* `Filter` remonte les changements via `onChange`.
+* `AddMovieModal` remonte le **nouveau film** via `onSubmit`.
+* `MovieList` affiche la liste **filtrée** (calculée avec `useMemo`).
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+### 3) Stratégie de filtrage
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+* **Titre** : recherche en **substring** (insensible à la casse).
+* **Note** : filtre de **seuil minimal** (≥ rating sélectionné).
 
-### `npm run eject`
+### 4) Persistance locale
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+* `useLocalStorage(key, initial)` stocke en JSON, synchrone et résilient aux erreurs (try/catch).
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+### 5) Accessibilité & UX
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+* Champs **labellisés**, éléments interactifs accessibles.
+* Placeholder visuel si `posterURL` est manquant/incorrect.
+* `useId()` pour lier proprement `label`/`input`.
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+---
 
-## Learn More
+## Structure du projet
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+```
+movie-app/
+├─ img.png                  # Capture d’écran
+├─ package.json
+├─ README.md
+├─ public/
+│  └─ index.html
+└─ src/
+   ├─ App.js
+   ├─ App.css
+   ├─ index.js
+   ├─ index.css
+   ├─ components/
+   │  ├─ Header.jsx
+   │  ├─ Filter.jsx
+   │  ├─ MovieList.jsx
+   │  ├─ MovieCard.jsx
+   │  ├─ RatingStars.jsx
+   │  └─ AddMovieModal.jsx
+   ├─ data/
+   │  └─ seed.js
+   ├─ hooks/
+   │  └─ useLocalStorage.js
+   └─ utils/
+      └─ rating.js
+```
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+---
 
-### Code Splitting
+## Modèle de donnée d’un film
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+```ts
+type Movie = {
+  id: string;           // uuid (crypto.randomUUID())
+  title: string;        // min 2 char
+  description: string;  // min 10 char
+  posterURL: string;    // URL absolue http(s) (optionnel)
+  rating: number;       // entier 0..5
+};
+```
 
-### Analyzing the Bundle Size
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+## Démarrage
 
-### Making a Progressive Web App
+> Prérequis : Node.js LTS, npm
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+```bash
+# 
+cd movie-app
 
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+npm start
+```# React-Hooks-Checkpoint
